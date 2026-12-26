@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b6e99">
-<meta name="description" content="Head-to-toe assessment trainer with medical terminology for LVN students.">
+<meta name="description" content="Head-to-toe assessment trainer with medical terminology and a visual anatomy studio for LVN students.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" sizes="any" href="icons/icon-any.svg">
 <link rel="apple-touch-icon" href="icons/icon-any.svg">
+<link rel="stylesheet" href="anatomy-studio.css">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LVN Trainer">
@@ -74,9 +75,12 @@ footer{padding:14px;text-align:center;color:var(--mut);font-size:.85rem}
 </div>
 <div class="card" id="panel" aria-live="polite"></div>
 </div>
+<div id="studioRoot" hidden></div>
 <p class="note">Speech practice works best in Chrome or Safari with microphone permission allowed. Content is a study aid at standard nursing-textbook level. Always follow your program textbook, instructor, and facility policy.</p>
 </main>
 <footer>LVN Head-to-Toe Assessment Trainer - works offline once loaded</footer>
+<script src="anatomy-figures.js"></script>
+<script src="anatomy-studio.js"></script>
 <script>
 (function () {
 'use strict';
@@ -682,7 +686,7 @@ function drawViewBar() {
 function drawModeBar() {
   var bar = $('modebar');
   clear(bar);
-  [['explore', 'Explore'], ['tap', 'Quiz: Tap it'], ['name', 'Quiz: Name it'], ['terms', 'Medical Terminology'], ['test', 'Test']].forEach(function (m) {
+  [['explore', 'Explore'], ['tap', 'Quiz: Tap it'], ['name', 'Quiz: Name it'], ['terms', 'Medical Terminology'], ['test', 'Test'], ['studio', 'Anatomy Studio']].forEach(function (m) {
     var b = btn(m[1], state.mode === m[0] ? 'on' : '', function () { setMode(m[0]); });
     b.setAttribute('data-mode', m[0]);
     bar.appendChild(b);
@@ -822,6 +826,19 @@ function drawQuizPanel() {
 
 function render() {
   var left = $('viewbar').parentNode, grid = left.parentNode, tm = state.mode === 'terms' || state.mode === 'test';
+  var studio = state.mode === 'studio';
+  var studioRoot = $('studioRoot');
+  document.body.classList.toggle('studio-on', studio);
+  if (studioRoot) { studioRoot.hidden = !studio; }
+  if (studio) {
+    left.style.display = 'none';
+    grid.style.display = 'none';
+    drawModeBar();
+    if (window.LVNStudio) { window.LVNStudio.mount(studioRoot); }
+    return;
+  }
+  if (window.LVNStudio) { window.LVNStudio.unmount(); }
+  grid.style.display = '';
   left.style.display = tm ? 'none' : '';
   grid.style.gridTemplateColumns = tm ? '1fr' : '';
   if (tm) {
@@ -1129,7 +1146,8 @@ function finishTest() {
 window.__LVN = { REGIONS: REGIONS, grade: grade, norm: norm, lev: lev, sim: sim, state: state, getScore: function () { return score; }, selectRegion: selectRegion, setMode: setMode, render: render, TERMS: TERMS, ABBRS: ABBRS, TDATA: TDATA, tstate: tstate, termTargets: termTargets, buildTest: buildTest, onRegionTap: onRegionTap, speakSupported: !!SR };
 render();
 })();
-
+</script>
+<script>
 (function () {
   if (/^https?:/.test(location.protocol)) {
     if ('serviceWorker' in navigator) {
