@@ -1,5 +1,5 @@
-var CACHE = 'lvn-trainer-v2';
-var ASSETS = ['./', './index.html', './manifest.json', './icons/icon-any.svg', './icons/icon-maskable.svg'];
+var CACHE = 'lvn-trainer-v3';
+var ASSETS = ['./', './index.html', './manifest.json', './icons/icon-any.svg', './icons/icon-maskable.svg', './anatomy-studio.css', './anatomy-studio.js', './anatomy-figures.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });
