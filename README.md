@@ -1,2 +1,3 @@
-# lvn-trainer
-LVN Trainer PWA with head-to-toe assessment practice, medical terminology, and a Visual Anatomy Studio.
+# LVN Trainer
+
+LVN Head-to-Toe Assessment Trainer PWA with Explore, quizzes, medical terminology, a scored test, and a Visual Anatomy Studio.

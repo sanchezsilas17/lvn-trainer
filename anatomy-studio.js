@@ -144,86 +144,116 @@
       '</g>';
   }
 
+  function figPt(ox, oy, w, ix, iy) {
+    return global.LVNAnatomyFigures.mapPoint(ox, oy, w, ix, iy);
+  }
+
   function directionalScene() {
     var F = global.LVNAnatomyFigures;
     var labels = state.labels && state.interact !== 'quiz';
     var mobile = window.innerWidth < 760;
-    var vb = mobile ? '0 0 520 1680' : '0 0 1100 860';
+    var vb = mobile ? '0 0 440 1080' : '0 0 1080 560';
     var s = '<svg class="vas-fig" id="vasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" role="img" aria-label="Directional terms and anatomical position">';
     if (mobile) {
-      s += '<rect width="520" height="1680" fill="#05080f"/>';
-      s += '<g transform="translate(60,10)">' + F.anterior('da') + '</g>';
-      s += '<g transform="translate(120,850)">' + F.lateral('dl') + '</g>';
-      s += '<text x="260" y="830" text-anchor="middle" fill="#7f93ad" font-size="18">ANTERIOR · anatomical position</text>';
-      s += '<text x="260" y="1660" text-anchor="middle" fill="#7f93ad" font-size="18">LATERAL · left side</text>';
-      s += '<path class="vas-midline" d="M260 50 L260 800"/>';
+      var aw = 300, ax = 70, ay = 18;
+      var lw = 300, lx = 70, ly = 560;
+      var ac = figPt(ax, ay, aw, 260, 38);
+      var mid = figPt(ax, ay, aw, 260, 308);
+      var med = figPt(ax, ay, aw, 228, 308);
+      var lat = figPt(ax, ay, aw, 328, 308);
+      var proxA = figPt(ax, ay, aw, 382, 238);
+      var distA = figPt(ax, ay, aw, 78, 558);
+      var proxL = figPt(ax, ay, aw, 328, 648);
+      var distL = figPt(ax, ay, aw, 302, 1008);
+      var lHead = figPt(lx, ly, lw, 363, 38);
+      var lChest = figPt(lx, ly, lw, 291, 288);
+      var lBack = figPt(lx, ly, lw, 431, 288);
+      s += '<rect width="440" height="1080" fill="#05080f"/>';
+      s += F.anterior('da', ax, ay, aw);
+      s += F.lateral('dl', lx, ly, lw);
+      s += '<text x="220" y="530" text-anchor="middle" fill="#7f93ad" font-size="16">ANTERIOR · anatomical position</text>';
+      s += '<text x="220" y="1064" text-anchor="middle" fill="#7f93ad" font-size="16">LATERAL · left side</text>';
+      s += '<path class="vas-midline" d="M' + ac[0] + ' ' + (ay + 20) + ' L' + ac[0] + ' ' + (ay + F.heightFor(aw) - 20) + '"/>';
       if (labels) {
-        s += chip(120, 70, 78, 'Right') + arrow(160, 70, 200, 70);
-        s += chip(400, 70, 70, 'Left') + arrow(360, 70, 320, 70);
-        s += chip(260, 160, 92, 'Midline');
-        s += chip(150, 250, 86, 'Medial') + arrow(196, 250, 236, 250);
-        s += chip(370, 250, 86, 'Lateral') + arrow(324, 250, 286, 250);
-        s += chip(430, 210, 140, 'Proximal') + arrow(390, 250, 390, 200);
-        s += chip(70, 470, 110, 'Distal') + arrow(120, 430, 168, 490);
-        s += chip(430, 560, 140, 'Proximal') + arrow(390, 600, 390, 540);
-        s += chip(70, 770, 110, 'Distal') + arrow(120, 730, 230, 790);
-        s += chip(430, 920, 110, 'Superior') + arrow(380, 970, 380, 900);
-        s += chip(430, 1080, 110, 'Inferior') + arrow(380, 1010, 380, 1100);
-        s += chip(70, 1120, 150, 'Anterior') + arrow(150, 1120, 250, 1120);
-        s += chip(430, 1140, 160, 'Posterior') + arrow(350, 1140, 310, 1140);
+        s += chip(ac[0] - 90, ac[1], 78, 'Right') + arrow(ac[0] - 50, ac[1], ac[0] - 18, ac[1]);
+        s += chip(ac[0] + 90, ac[1], 70, 'Left') + arrow(ac[0] + 54, ac[1], ac[0] + 18, ac[1]);
+        s += chip(ac[0], mid[1] - 36, 92, 'Midline');
+        s += chip(med[0] - 70, med[1], 86, 'Medial') + arrow(med[0] - 28, med[1], med[0], med[1]);
+        s += chip(lat[0] + 70, lat[1], 86, 'Lateral') + arrow(lat[0] + 28, lat[1], lat[0], lat[1]);
+        s += chip(proxA[0] + 8, proxA[1] - 28, 110, 'Proximal') + arrow(proxA[0], proxA[1] + 8, proxA[0], proxA[1] - 8);
+        s += chip(distA[0] - 10, distA[1] + 28, 90, 'Distal') + arrow(distA[0], distA[1] + 8, distA[0], distA[1]);
+        s += chip(proxL[0] + 20, proxL[1], 110, 'Proximal');
+        s += chip(distL[0] + 10, distL[1] + 18, 90, 'Distal');
+        s += chip(lHead[0] + 110, lHead[1], 100, 'Superior') + arrow(lHead[0] + 58, lHead[1] + 18, lHead[0] + 58, lHead[1] - 8);
+        s += chip(lHead[0] + 110, lHead[1] + 150, 100, 'Inferior') + arrow(lHead[0] + 58, lHead[1] + 120, lHead[0] + 58, lHead[1] + 160);
+        s += chip(lChest[0] - 80, lChest[1], 110, 'Anterior') + arrow(lChest[0] - 24, lChest[1], lChest[0], lChest[1]);
+        s += chip(lBack[0] + 80, lBack[1], 120, 'Posterior') + arrow(lBack[0] + 24, lBack[1], lBack[0], lBack[1]);
       }
-      s += hotspot('right', 200, 70);
-      s += hotspot('left', 320, 70);
-      s += hotspot('midline', 260, 200);
-      s += hotspot('medial', 236, 250);
-      s += hotspot('lateral', 286, 250);
-      s += hotspot('proxArm', 390, 210);
-      s += hotspot('distArm', 168, 490);
-      s += hotspot('proxLeg', 390, 540);
-      s += hotspot('distLeg', 230, 790);
-      s += hotspot('superior', 380, 910);
-      s += hotspot('inferior', 380, 1090);
-      s += hotspot('anterior', 250, 1120);
-      s += hotspot('posterior', 310, 1140);
+      s += hotspot('right', ac[0] - 18, ac[1]);
+      s += hotspot('left', ac[0] + 18, ac[1]);
+      s += hotspot('midline', mid[0], mid[1]);
+      s += hotspot('medial', med[0], med[1]);
+      s += hotspot('lateral', lat[0], lat[1]);
+      s += hotspot('proxArm', proxA[0], proxA[1]);
+      s += hotspot('distArm', distA[0], distA[1]);
+      s += hotspot('proxLeg', proxL[0], proxL[1]);
+      s += hotspot('distLeg', distL[0], distL[1]);
+      s += hotspot('superior', lHead[0] + 58, lHead[1]);
+      s += hotspot('inferior', lHead[0] + 58, lHead[1] + 150);
+      s += hotspot('anterior', lChest[0], lChest[1]);
+      s += hotspot('posterior', lBack[0], lBack[1]);
       s += '</svg>';
       return s;
     }
-    s += '<rect width="1100" height="860" fill="#05080f"/>';
-    s += '<g transform="translate(70,20)">' + F.anterior('da') + '</g>';
-    s += '<g transform="translate(620,20)">' + F.lateral('dl') + '</g>';
-    s += '<text x="270" y="848" text-anchor="middle" fill="#7f93ad" font-size="16">ANTERIOR · anatomical position</text>';
-    s += '<text x="760" y="848" text-anchor="middle" fill="#7f93ad" font-size="16">LATERAL · left side</text>';
-    s += '<path class="vas-midline" d="M270 70 L270 790"/>';
+    var AX = 50, AY = 28, AW = 340;
+    var LX = 640, LY = 28, LW = 340;
+    var head = figPt(AX, AY, AW, 260, 44);
+    var chest = figPt(AX, AY, AW, 260, 308);
+    var medialP = figPt(AX, AY, AW, 228, 308);
+    var lateralP = figPt(AX, AY, AW, 338, 308);
+    var proxArm = figPt(AX, AY, AW, 388, 240);
+    var distArm = figPt(AX, AY, AW, 76, 560);
+    var proxLeg = figPt(AX, AY, AW, 328, 648);
+    var distLeg = figPt(AX, AY, AW, 302, 1008);
+    var latHead = figPt(LX, LY, LW, 363, 44);
+    var latAnt = figPt(LX, LY, LW, 286, 288);
+    var latPost = figPt(LX, LY, LW, 436, 288);
+    s += '<rect width="1080" height="560" fill="#05080f"/>';
+    s += F.anterior('da', AX, AY, AW);
+    s += F.lateral('dl', LX, LY, LW);
+    s += '<text x="220" y="548" text-anchor="middle" fill="#7f93ad" font-size="15">ANTERIOR · anatomical position</text>';
+    s += '<text x="810" y="548" text-anchor="middle" fill="#7f93ad" font-size="15">LATERAL · left side</text>';
+    s += '<path class="vas-midline" d="M' + head[0] + ' ' + (AY + 16) + ' L' + head[0] + ' ' + (AY + F.heightFor(AW) - 16) + '"/>';
     if (labels) {
-      s += chip(150, 78, 78, 'Right') + arrow(188, 78, 214, 78);
-      s += chip(390, 78, 70, 'Left') + arrow(352, 78, 326, 78);
-      s += chip(270, 168, 92, 'Midline');
-      s += chip(168, 250, 86, 'Medial') + arrow(210, 250, 248, 250);
-      s += chip(372, 250, 86, 'Lateral') + arrow(328, 250, 292, 250);
-      s += chip(455, 210, 140, 'Proximal') + arrow(400, 250, 400, 200);
-      s += chip(78, 500, 110, 'Distal') + arrow(120, 470, 176, 500);
-      s += chip(455, 560, 140, 'Proximal') + arrow(400, 600, 400, 540);
-      s += chip(78, 770, 110, 'Distal') + arrow(130, 740, 230, 790);
-      s += chip(980, 90, 110, 'Superior') + arrow(930, 140, 930, 70);
-      s += chip(980, 250, 110, 'Inferior') + arrow(930, 180, 930, 270);
-      s += chip(560, 300, 168, 'Anterior') + arrow(640, 300, 748, 300);
-      s += '<text x="560" y="328" text-anchor="middle" fill="#9adff0" font-size="13">(Ventral)</text>';
-      s += chip(980, 320, 176, 'Posterior') + arrow(900, 320, 838, 320);
-      s += '<text x="980" y="348" text-anchor="middle" fill="#9adff0" font-size="13">(Dorsal)</text>';
+      s += chip(head[0] - 100, head[1], 78, 'Right') + arrow(head[0] - 60, head[1], head[0] - 20, head[1]);
+      s += chip(head[0] + 100, head[1], 70, 'Left') + arrow(head[0] + 64, head[1], head[0] + 20, head[1]);
+      s += chip(chest[0], chest[1] - 40, 92, 'Midline');
+      s += chip(medialP[0] - 78, medialP[1], 86, 'Medial') + arrow(medialP[0] - 34, medialP[1], medialP[0], medialP[1]);
+      s += chip(lateralP[0] + 78, lateralP[1], 86, 'Lateral') + arrow(lateralP[0] + 34, lateralP[1], lateralP[0], lateralP[1]);
+      s += chip(proxArm[0] + 70, proxArm[1] - 8, 120, 'Proximal') + arrow(proxArm[0] + 16, proxArm[1] + 18, proxArm[0], proxArm[1]);
+      s += chip(distArm[0] - 70, distArm[1], 90, 'Distal') + arrow(distArm[0] - 24, distArm[1], distArm[0], distArm[1]);
+      s += chip(proxLeg[0] + 78, proxLeg[1], 120, 'Proximal');
+      s += chip(distLeg[0] - 78, distLeg[1], 90, 'Distal');
+      s += chip(latHead[0] + 130, latHead[1] - 8, 110, 'Superior') + arrow(latHead[0] + 74, latHead[1] + 16, latHead[0] + 74, latHead[1] - 16);
+      s += chip(latHead[0] + 130, latHead[1] + 150, 110, 'Inferior') + arrow(latHead[0] + 74, latHead[1] + 120, latHead[0] + 74, latHead[1] + 168);
+      s += chip(latAnt[0] - 110, latAnt[1], 130, 'Anterior') + arrow(latAnt[0] - 44, latAnt[1], latAnt[0], latAnt[1]);
+      s += '<text x="' + (latAnt[0] - 110) + '" y="' + (latAnt[1] + 28) + '" text-anchor="middle" fill="#9adff0" font-size="13">(Ventral)</text>';
+      s += chip(latPost[0] + 110, latPost[1], 140, 'Posterior') + arrow(latPost[0] + 40, latPost[1], latPost[0], latPost[1]);
+      s += '<text x="' + (latPost[0] + 110) + '" y="' + (latPost[1] + 28) + '" text-anchor="middle" fill="#9adff0" font-size="13">(Dorsal)</text>';
     }
-    s += hotspot('right', 214, 78);
-    s += hotspot('left', 326, 78);
-    s += hotspot('midline', 270, 200);
-    s += hotspot('medial', 248, 250);
-    s += hotspot('lateral', 292, 250);
-    s += hotspot('proxArm', 400, 210);
-    s += hotspot('distArm', 176, 500);
-    s += hotspot('proxLeg', 400, 540);
-    s += hotspot('distLeg', 230, 790);
-    s += hotspot('superior', 930, 80);
-    s += hotspot('inferior', 930, 250);
-    s += hotspot('anterior', 748, 300);
-    s += hotspot('posterior', 838, 320);
+    s += hotspot('right', head[0] - 20, head[1]);
+    s += hotspot('left', head[0] + 20, head[1]);
+    s += hotspot('midline', chest[0], chest[1]);
+    s += hotspot('medial', medialP[0], medialP[1]);
+    s += hotspot('lateral', lateralP[0], lateralP[1]);
+    s += hotspot('proxArm', proxArm[0], proxArm[1]);
+    s += hotspot('distArm', distArm[0], distArm[1]);
+    s += hotspot('proxLeg', proxLeg[0], proxLeg[1]);
+    s += hotspot('distLeg', distLeg[0], distLeg[1]);
+    s += hotspot('superior', latHead[0] + 74, latHead[1] - 8);
+    s += hotspot('inferior', latHead[0] + 74, latHead[1] + 150);
+    s += hotspot('anterior', latAnt[0], latAnt[1]);
+    s += hotspot('posterior', latPost[0], latPost[1]);
     s += '</svg>';
     return s;
   }
@@ -231,23 +261,32 @@
   function planesScene() {
     var F = global.LVNAnatomyFigures;
     var labels = state.labels && state.interact !== 'quiz';
-    var s = '<svg class="vas-fig" id="vasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 860" role="img" aria-label="Body planes">';
-    s += '<rect width="900" height="860" fill="#05080f"/>';
-    s += '<g transform="translate(250,20)">' + F.anterior('pa') + '</g>';
-    s += '<ellipse cx="450" cy="430" rx="150" ry="28" fill="rgba(92,225,255,0.16)" stroke="#5ce1ff" stroke-width="2"/>';
-    s += '<rect x="300" y="70" width="300" height="720" fill="rgba(255,107,157,0.08)" stroke="#ff6b9d" stroke-width="2" rx="8"/>';
-    s += '<path d="M450 60 L450 800" stroke="#ffd166" stroke-width="3" stroke-dasharray="8 6"/>';
-    s += '<path d="M318 120 L582 120 L560 150 L340 150 Z" fill="rgba(255,209,102,0.18)" stroke="#ffd166"/>';
+    var mobile = window.innerWidth < 760;
+    var W = mobile ? 300 : 360;
+    var ox = mobile ? 70 : 270;
+    var oy = 36;
+    var h = F.heightFor(W);
+    var cx = ox + W / 2;
+    var s = '<svg class="vas-fig" id="vasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (mobile ? 440 : 900) + ' ' + Math.round(oy + h + 36) + '" role="img" aria-label="Body planes">';
+    s += '<rect width="100%" height="100%" fill="#05080f"/>';
+    s += F.anterior('pa', ox, oy, W);
+    var transY = figPt(ox, oy, W, 260, 448)[1];
+    var midTop = oy + 18;
+    var midBot = oy + h - 18;
+    s += '<ellipse cx="' + cx + '" cy="' + transY + '" rx="' + (W * 0.42) + '" ry="18" fill="rgba(92,225,255,0.16)" stroke="#5ce1ff" stroke-width="2"/>';
+    s += '<rect x="' + (ox + 18) + '" y="' + (oy + 24) + '" width="' + (W - 36) + '" height="' + (h - 48) + '" fill="rgba(255,107,157,0.08)" stroke="#ff6b9d" stroke-width="2" rx="8"/>';
+    s += '<path d="M' + cx + ' ' + midTop + ' L' + cx + ' ' + midBot + '" stroke="#ffd166" stroke-width="3" stroke-dasharray="8 6"/>';
+    s += '<path d="M' + (cx - 70) + ' ' + (oy + 70) + ' L' + (cx + 70) + ' ' + (oy + 70) + ' L' + (cx + 54) + ' ' + (oy + 92) + ' L' + (cx - 54) + ' ' + (oy + 92) + ' Z" fill="rgba(255,209,102,0.18)" stroke="#ffd166"/>';
     if (labels) {
-      s += chip(450, 48, 170, 'Midsagittal');
-      s += chip(160, 200, 150, 'Sagittal');
-      s += chip(740, 200, 190, 'Frontal / Coronal');
-      s += chip(740, 430, 230, 'Transverse / Horizontal');
+      s += chip(cx, 22, 170, 'Midsagittal');
+      s += chip(mobile ? 70 : 120, oy + 120, 150, 'Sagittal');
+      s += chip(mobile ? 360 : 760, oy + 120, 190, 'Frontal / Coronal');
+      s += chip(mobile ? 330 : 740, transY, 230, 'Transverse / Horizontal');
     }
-    s += hotspot('midsagittal', 450, 180);
-    s += hotspot('sagittal', 390, 300);
-    s += hotspot('frontal', 450, 260, 22);
-    s += hotspot('transverse', 450, 430, 22);
+    s += hotspot('midsagittal', cx, oy + 110);
+    s += hotspot('sagittal', cx - 36, oy + 180);
+    s += hotspot('frontal', cx, oy + 150, 22);
+    s += hotspot('transverse', cx, transY, 22);
     s += '</svg>';
     return s;
   }
@@ -255,71 +294,103 @@
   function cavitiesScene() {
     var F = global.LVNAnatomyFigures;
     var labels = state.labels && state.interact !== 'quiz';
-    var s = '<svg class="vas-fig" id="vasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 860" role="img" aria-label="Body cavities and abdominal maps">';
-    s += '<rect width="900" height="860" fill="#05080f"/>';
+    var mobile = window.innerWidth < 760;
+    var W = mobile ? 280 : 340;
+    var h = F.heightFor(W);
+    var vbW = (state.sub === 'regions' || state.sub === 'quadrants') ? (mobile ? 440 : 900) : (mobile ? 440 : 900);
+    var vbH = (state.sub === 'cavities' && mobile) ? Math.round(40 + h + 40 + h + 36) : Math.round(36 + h + 36);
+    var s = '<svg class="vas-fig" id="vasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vbW + ' ' + vbH + '" role="img" aria-label="Body cavities and abdominal maps">';
+    s += '<rect width="100%" height="100%" fill="#05080f"/>';
+    var ax, ay, lx, ly;
     if (state.sub === 'regions' || state.sub === 'quadrants') {
-      s += '<g transform="translate(250,20)">' + F.anterior('ca') + '</g>';
+      ax = (vbW - W) / 2; ay = 28;
+      s += F.anterior('ca', ax, ay, W);
+    } else if (mobile) {
+      ax = (vbW - W) / 2; ay = 20;
+      lx = ax; ly = ay + h + 36;
+      s += F.anterior('ca', ax, ay, W);
+      s += F.lateral('cl', lx, ly, W);
     } else {
-      s += '<g transform="translate(80,20)">' + F.anterior('ca') + '</g>';
-      s += '<g transform="translate(500,20)">' + F.lateral('cl') + '</g>';
+      ax = 70; ay = 28;
+      lx = 500; ly = 28;
+      s += F.anterior('ca', ax, ay, W);
+      s += F.lateral('cl', lx, ly, W);
     }
     if (state.sub === 'cavities') {
-      s += '<ellipse cx="280" cy="100" rx="34" ry="40" fill="rgba(92,225,255,0.22)" stroke="#5ce1ff"/>';
-      s += '<rect x="268" y="150" width="24" height="250" rx="10" fill="rgba(255,209,102,0.2)" stroke="#ffd166"/>';
-      s += '<rect x="236" y="210" width="88" height="90" rx="16" fill="rgba(255,107,157,0.2)" stroke="#ff6b9d"/>';
-      s += '<rect x="236" y="310" width="88" height="80" rx="14" fill="rgba(109,255,176,0.18)" stroke="#6dffb0"/>';
-      s += '<rect x="246" y="392" width="68" height="50" rx="12" fill="rgba(180,140,255,0.2)" stroke="#c4a6ff"/>';
-      s += '<ellipse cx="676" cy="100" rx="30" ry="36" fill="rgba(92,225,255,0.22)" stroke="#5ce1ff"/>';
-      s += '<path d="M700 150 Q710 280 704 400" fill="none" stroke="#ffd166" stroke-width="8" opacity="0.7"/>';
+      var cran = figPt(ax, ay, W, 260, 72);
+      var thor = figPt(ax, ay, W, 260, 308);
+      var abd = figPt(ax, ay, W, 260, 448);
+      var pel = figPt(ax, ay, W, 260, 548);
+      var spinA = figPt(lx, ly, W, 431, 228);
+      var spinHead = figPt(lx, ly, W, 381, 98);
+      s += '<ellipse cx="' + cran[0] + '" cy="' + cran[1] + '" rx="28" ry="34" fill="rgba(92,225,255,0.22)" stroke="#5ce1ff"/>';
+      s += '<rect x="' + (thor[0] - 36) + '" y="' + (thor[1] - 34) + '" width="72" height="70" rx="14" fill="rgba(255,107,157,0.2)" stroke="#ff6b9d"/>';
+      s += '<rect x="' + (abd[0] - 36) + '" y="' + (abd[1] - 28) + '" width="72" height="58" rx="12" fill="rgba(109,255,176,0.18)" stroke="#6dffb0"/>';
+      s += '<rect x="' + (pel[0] - 28) + '" y="' + (pel[1] - 18) + '" width="56" height="40" rx="10" fill="rgba(180,140,255,0.2)" stroke="#c4a6ff"/>';
+      s += '<ellipse cx="' + spinHead[0] + '" cy="' + spinHead[1] + '" rx="24" ry="30" fill="rgba(92,225,255,0.22)" stroke="#5ce1ff"/>';
+      s += '<path d="M' + spinA[0] + ' ' + (spinA[1] - 70) + ' Q' + (spinA[0] + 8) + ' ' + spinA[1] + ' ' + spinA[0] + ' ' + (spinA[1] + 80) + '" fill="none" stroke="#ffd166" stroke-width="7" opacity="0.75"/>';
       if (labels) {
-        s += chip(280, 48, 140, 'Cranial');
-        s += chip(160, 250, 150, 'Spinal');
-        s += chip(280, 200, 140, 'Thoracic');
-        s += chip(280, 350, 160, 'Abdominal');
-        s += chip(280, 430, 130, 'Pelvic');
+        s += chip(cran[0], cran[1] - 42, 120, 'Cranial');
+        s += chip(thor[0] - 90, thor[1], 120, 'Thoracic');
+        s += chip(abd[0] - 96, abd[1], 130, 'Abdominal');
+        s += chip(pel[0] - 86, pel[1], 110, 'Pelvic');
+        s += chip(spinA[0] + 70, spinA[1], 110, 'Spinal');
       }
-      s += hotspot('cranial', 280, 100);
-      s += hotspot('spinal', 676, 250);
-      s += hotspot('thoracic', 280, 250);
-      s += hotspot('abdominal', 280, 348);
-      s += hotspot('pelvic', 280, 416);
+      s += hotspot('cranial', cran[0], cran[1]);
+      s += hotspot('spinal', spinA[0], spinA[1]);
+      s += hotspot('thoracic', thor[0], thor[1]);
+      s += hotspot('abdominal', abd[0], abd[1]);
+      s += hotspot('pelvic', pel[0], pel[1]);
     } else if (state.sub === 'quadrants') {
-      s += '<line x1="450" y1="330" x2="450" y2="470" stroke="#5ce1ff" stroke-width="2"/>';
-      s += '<line x1="370" y1="400" x2="530" y2="400" stroke="#5ce1ff" stroke-width="2"/>';
-      s += '<rect x="372" y="332" width="76" height="66" fill="rgba(255,107,157,0.16)" stroke="#ff6b9d"/>';
-      s += '<rect x="452" y="332" width="76" height="66" fill="rgba(92,225,255,0.16)" stroke="#5ce1ff"/>';
-      s += '<rect x="372" y="402" width="76" height="66" fill="rgba(255,209,102,0.16)" stroke="#ffd166"/>';
-      s += '<rect x="452" y="402" width="76" height="66" fill="rgba(109,255,176,0.16)" stroke="#6dffb0"/>';
+      var ruq = figPt(ax, ay, W, 228, 448);
+      var luq = figPt(ax, ay, W, 292, 448);
+      var rlq = figPt(ax, ay, W, 228, 493);
+      var llq = figPt(ax, ay, W, 292, 493);
+      var midX = (ruq[0] + luq[0]) / 2;
+      var midY = (ruq[1] + rlq[1]) / 2;
+      s += '<line x1="' + midX + '" y1="' + (ruq[1] - 28) + '" x2="' + midX + '" y2="' + (rlq[1] + 28) + '" stroke="#5ce1ff" stroke-width="2"/>';
+      s += '<line x1="' + (ruq[0] - 28) + '" y1="' + midY + '" x2="' + (luq[0] + 28) + '" y2="' + midY + '" stroke="#5ce1ff" stroke-width="2"/>';
+      s += '<rect x="' + (ruq[0] - 26) + '" y="' + (ruq[1] - 22) + '" width="50" height="42" fill="rgba(255,107,157,0.16)" stroke="#ff6b9d"/>';
+      s += '<rect x="' + (luq[0] - 24) + '" y="' + (luq[1] - 22) + '" width="50" height="42" fill="rgba(92,225,255,0.16)" stroke="#5ce1ff"/>';
+      s += '<rect x="' + (rlq[0] - 26) + '" y="' + (rlq[1] - 20) + '" width="50" height="42" fill="rgba(255,209,102,0.16)" stroke="#ffd166"/>';
+      s += '<rect x="' + (llq[0] - 24) + '" y="' + (llq[1] - 20) + '" width="50" height="42" fill="rgba(109,255,176,0.16)" stroke="#6dffb0"/>';
       if (labels) {
-        s += chip(410, 318, 70, 'RUQ');
-        s += chip(490, 318, 70, 'LUQ');
-        s += chip(410, 486, 70, 'RLQ');
-        s += chip(490, 486, 70, 'LLQ');
+        s += chip(ruq[0], ruq[1] - 36, 70, 'RUQ');
+        s += chip(luq[0], luq[1] - 36, 70, 'LUQ');
+        s += chip(rlq[0], rlq[1] + 36, 70, 'RLQ');
+        s += chip(llq[0], llq[1] + 36, 70, 'LLQ');
       }
-      s += hotspot('ruq', 410, 364);
-      s += hotspot('luq', 490, 364);
-      s += hotspot('rlq', 410, 434);
-      s += hotspot('llq', 490, 434);
+      s += hotspot('ruq', ruq[0], ruq[1]);
+      s += hotspot('luq', luq[0], luq[1]);
+      s += hotspot('rlq', rlq[0], rlq[1]);
+      s += hotspot('llq', llq[0], llq[1]);
     } else {
-      var cells = [
-        ['rh', 392, 348, 'R hypochondriac'],
-        ['epigastric', 450, 348, 'Epigastric'],
-        ['lh', 508, 348, 'L hypochondriac'],
-        ['rlumb', 392, 400, 'R lumbar'],
-        ['umbilical', 450, 400, 'Umbilical'],
-        ['llumb', 508, 400, 'L lumbar'],
-        ['ril', 392, 452, 'R iliac'],
-        ['hypogastric', 450, 452, 'Hypogastric'],
-        ['lil', 508, 452, 'L iliac']
+      var cellsImg = [
+        ['rh', 220, 438, 'R hypochondriac'],
+        ['epigastric', 260, 438, 'Epigastric'],
+        ['lh', 300, 438, 'L hypochondriac'],
+        ['rlumb', 220, 473, 'R lumbar'],
+        ['umbilical', 260, 473, 'Umbilical'],
+        ['llumb', 300, 473, 'L lumbar'],
+        ['ril', 220, 508, 'R iliac'],
+        ['hypogastric', 260, 508, 'Hypogastric'],
+        ['lil', 300, 508, 'L iliac']
       ];
-      s += '<rect x="364" y="324" width="172" height="156" fill="none" stroke="#5ce1ff"/>';
-      s += '<line x1="421" y1="324" x2="421" y2="480" stroke="#5ce1ff"/>';
-      s += '<line x1="479" y1="324" x2="479" y2="480" stroke="#5ce1ff"/>';
-      s += '<line x1="364" y1="376" x2="536" y2="376" stroke="#5ce1ff"/>';
-      s += '<line x1="364" y1="428" x2="536" y2="428" stroke="#5ce1ff"/>';
-      cells.forEach(function (c) {
-        if (labels) s += chip(c[1], c[2] - 28, Math.min(150, c[3].length * 8 + 16), c[3]);
-        s += hotspot(c[0], c[1], c[2], 14);
+      var tl = figPt(ax, ay, W, 200, 420);
+      var br = figPt(ax, ay, W, 320, 526);
+      s += '<rect x="' + tl[0] + '" y="' + tl[1] + '" width="' + (br[0] - tl[0]) + '" height="' + (br[1] - tl[1]) + '" fill="none" stroke="#5ce1ff"/>';
+      var x1 = figPt(ax, ay, W, 240, 420)[0];
+      var x2 = figPt(ax, ay, W, 280, 420)[0];
+      var y1 = figPt(ax, ay, W, 200, 456)[1];
+      var y2 = figPt(ax, ay, W, 200, 491)[1];
+      s += '<line x1="' + x1 + '" y1="' + tl[1] + '" x2="' + x1 + '" y2="' + br[1] + '" stroke="#5ce1ff"/>';
+      s += '<line x1="' + x2 + '" y1="' + tl[1] + '" x2="' + x2 + '" y2="' + br[1] + '" stroke="#5ce1ff"/>';
+      s += '<line x1="' + tl[0] + '" y1="' + y1 + '" x2="' + br[0] + '" y2="' + y1 + '" stroke="#5ce1ff"/>';
+      s += '<line x1="' + tl[0] + '" y1="' + y2 + '" x2="' + br[0] + '" y2="' + y2 + '" stroke="#5ce1ff"/>';
+      cellsImg.forEach(function (c) {
+        var p = figPt(ax, ay, W, c[1], c[2]);
+        if (labels) s += chip(p[0], p[1] - 22, Math.min(150, c[3].length * 7 + 16), c[3]);
+        s += hotspot(c[0], p[0], p[1], 12);
       });
     }
     s += '</svg>';
@@ -330,41 +401,36 @@
     var F = global.LVNAnatomyFigures;
     var labels = state.labels && state.interact !== 'quiz';
     var mobile = window.innerWidth < 760;
-    var s = '<svg class="vas-fig" id="vasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="' + (mobile ? '0 0 520 1680' : '0 0 1100 860') + '" role="img" aria-label="Head-to-toe clinical landmarks">';
-    if (mobile) {
-      s += '<rect width="520" height="1680" fill="#05080f"/>';
-      s += '<g transform="translate(60,10)">' + F.anterior('la') + '</g>';
-      s += '<g transform="translate(60,850)">' + F.posterior('lp') + '</g>';
-    } else {
-      s += '<rect width="1100" height="860" fill="#05080f"/>';
-      s += '<g transform="translate(70,20)">' + F.anterior('la') + '</g>';
-      s += '<g transform="translate(620,20)">' + F.posterior('lp') + '</g>';
-    }
-    var marks = [
-      ['aortic', 256, 236], ['pulmonic', 284, 236], ['erb', 280, 256],
-      ['tricuspid', 276, 286], ['mitral', 302, 308],
-      ['lungA', 300, 250], ['carotid', 286, 168],
-      ['brachial', 188, 318], ['radial', 188, 456],
-      ['femoral', 246, 430], ['dp', 248, 760],
-      ['perrla', 270, 104], ['cn7', 270, 130], ['trachea', 270, 168],
-      ['lungP', 820, 300], ['pt', 790, 760]
+    var W = mobile ? 300 : 340;
+    var h = F.heightFor(W);
+    var ax = mobile ? 70 : 50;
+    var ay = mobile ? 18 : 28;
+    var px = mobile ? 70 : 640;
+    var py = mobile ? (ay + h + 40) : 28;
+    var vb = mobile ? ('0 0 440 ' + Math.round(py + h + 36)) : '0 0 1080 560';
+    var s = '<svg class="vas-fig" id="vasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" role="img" aria-label="Head-to-toe clinical landmarks">';
+    s += '<rect width="100%" height="100%" fill="#05080f"/>';
+    s += F.anterior('la', ax, ay, W);
+    s += F.posterior('lp', px, py, W);
+    var marksImg = [
+      ['aortic', ax, ay, 240, 286, -78], ['pulmonic', ax, ay, 280, 286, 78], ['erb', ax, ay, 276, 304, 86],
+      ['tricuspid', ax, ay, 276, 330, 90], ['mitral', ax, ay, 306, 348, 96],
+      ['lungA', ax, ay, 218, 298, -88], ['carotid', ax, ay, 240, 198, -80],
+      ['brachial', ax, ay, 128, 378, -78], ['radial', ax, ay, 83, 503, -70],
+      ['femoral', ax, ay, 228, 588, -86], ['dp', ax, ay, 228, 993, 0],
+      ['perrla', ax, ay, 260, 124, 0], ['cn7', ax, ay, 260, 148, 0], ['trachea', ax, ay, 260, 196, 0],
+      ['lungP', px, py, 227, 346, 0], ['pt', px, py, 227, 966, 0]
     ];
-    if (mobile) {
-      marks = marks.map(function (m) {
-        if (m[1] > 500) return [m[0], m[1] - 560, m[2] + 830];
-        return [m[0], m[1] - 10, m[2] - 10];
-      });
-    }
-    marks.forEach(function (m) {
-      if (labels && TERMS[m[0]]) s += chip(m[1], m[2] - 22, Math.min(170, TERMS[m[0]].t.length * 7 + 18), TERMS[m[0]].t);
-      s += hotspot(m[0], m[1], m[2], 13);
+    marksImg.forEach(function (m) {
+      var p = figPt(m[1], m[2], W, m[3], m[4]);
+      s += hotspot(m[0], p[0], p[1], 12);
     });
     if (mobile) {
-      s += '<text x="260" y="830" text-anchor="middle" fill="#7f93ad" font-size="18">ANTERIOR landmarks</text>';
-      s += '<text x="260" y="1660" text-anchor="middle" fill="#7f93ad" font-size="18">POSTERIOR landmarks</text>';
+      s += '<text x="220" y="' + (ay + h + 22) + '" text-anchor="middle" fill="#7f93ad" font-size="16">ANTERIOR landmarks</text>';
+      s += '<text x="220" y="' + (py + h + 22) + '" text-anchor="middle" fill="#7f93ad" font-size="16">POSTERIOR landmarks</text>';
     } else {
-      s += '<text x="270" y="848" text-anchor="middle" fill="#7f93ad" font-size="16">ANTERIOR landmarks</text>';
-      s += '<text x="820" y="848" text-anchor="middle" fill="#7f93ad" font-size="16">POSTERIOR landmarks</text>';
+      s += '<text x="220" y="548" text-anchor="middle" fill="#7f93ad" font-size="15">ANTERIOR landmarks</text>';
+      s += '<text x="810" y="548" text-anchor="middle" fill="#7f93ad" font-size="15">POSTERIOR landmarks</text>';
     }
     s += '</svg>';
     return s;
@@ -838,7 +904,7 @@
     var head = el('div', 'vas-head');
     var titles = el('div');
     titles.appendChild(el('h2', '', 'Visual Anatomy Studio'));
-    titles.appendChild(el('p', '', 'Dark-mode study canvas for directional terms, planes, cavities, and clinical landmarks.'));
+    titles.appendChild(el('p', '', 'Studio canvas for directional terms, planes, cavities, and clinical landmarks.'));
     head.appendChild(titles);
     wrap.appendChild(head);
 
