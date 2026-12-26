@@ -59,6 +59,14 @@ button.on,button.primary{
   border-color:var(--pri);color:#fff;
   box-shadow:0 0 0 1px rgba(92,225,255,.22),0 0 16px rgba(92,225,255,.12);
 }
+button.speaking{
+  background:linear-gradient(180deg,#1b6f96,#14587a);
+  border-color:var(--gold);color:#fff;
+  box-shadow:0 0 0 1px rgba(255,209,102,.4),0 0 16px rgba(255,209,102,.2);
+}
+.hear-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%}
+.hear-hint{font-size:.82rem;color:var(--mut);min-height:1.1em;line-height:1.35}
+.hear-hint.wrong{color:var(--bad);font-weight:600}
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:760px){.grid{grid-template-columns:minmax(300px,400px) 1fr}}
 .card{
@@ -137,7 +145,7 @@ footer{padding:14px;text-align:center;color:var(--mut);font-size:.85rem}
 <div class="card" id="panel" aria-live="polite"></div>
 </div>
 <div id="studioRoot" hidden></div>
-<p class="note">Speech practice works best in Chrome or Safari with microphone permission allowed. Content is a study aid at standard nursing-textbook level. Always follow your program textbook, instructor, and facility policy.</p>
+<p class="note">Speech practice works best in Chrome or Safari with microphone permission allowed. On iPhone, Hear it needs volume up and Silent mode off; if playback stays silent, open the app in Safari. Content is a study aid at standard nursing-textbook level. Always follow your program textbook, instructor, and facility policy.</p>
 </main>
 <footer>LVN Head-to-Toe Assessment Trainer - works offline once loaded</footer>
 <script src="anatomy-figures.js"></script>
@@ -574,15 +582,171 @@ var score = { correct: 0, total: 0, streak: 0, best: 0 };
 function saveScore() { Store.set(scoreKey, JSON.stringify(score)); }
 
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function speak(text) {
+var speechVoices = [];
+var speechUtterance = null;
+var speechWatch = 0;
+var speechResumeTimer = 0;
+
+function loadSpeechVoices() {
+  if (!window.speechSynthesis || !window.speechSynthesis.getVoices) { return; }
+  try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) { speechVoices = []; }
+}
+function pickEnglishVoice() {
+  var i, v, lang, fallback = null;
+  if (!speechVoices.length) { loadSpeechVoices(); }
+  for (i = 0; i < speechVoices.length; i++) {
+    v = speechVoices[i];
+    lang = String(v.lang || '').toLowerCase().replace('_', '-');
+    if (lang === 'en-us' || lang.indexOf('en-us') === 0) { return v; }
+    if (!fallback && lang.indexOf('en') === 0) { fallback = v; }
+  }
+  return fallback;
+}
+function prepareSpeechAudio() {
   try {
-    if (!window.speechSynthesis) { return false; }
-    window.speechSynthesis.cancel();
-    var u = new window.SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = 0.85;
-    window.speechSynthesis.speak(u);
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch (e) { /* ignore unsupported audioSession */ }
+}
+function spokenPayload(text) {
+  var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!t) { return ''; }
+  if (t.length <= 3 && !/[.!?]$/.test(t)) { t += '.'; }
+  return t;
+}
+function speakErrorText(err) {
+  if (err === 'unsupported') {
+    return 'Speech playback is not available in this browser. Open LVN Trainer in Safari or Chrome.';
+  }
+  if (err === 'blocked' || err === 'not-allowed' || err === 'audio-busy') {
+    return 'Speech did not play. On iPhone, turn Silent mode off (Ring/Silent switch), raise the volume, and tap Hear again. If it still fails, open the app in Safari.';
+  }
+  return 'Could not play speech. On iPhone, check the Ring/Silent switch and volume, then try again in Safari.';
+}
+function clearSpeechWatch() {
+  if (speechWatch) { clearTimeout(speechWatch); speechWatch = 0; }
+  if (speechResumeTimer) { clearInterval(speechResumeTimer); speechResumeTimer = 0; }
+}
+function speak(text, opts) {
+  opts = opts || {};
+  var synth = window.speechSynthesis;
+  var payload = spokenPayload(text);
+  var u, voice, started = false, finished = false;
+
+  function fail(err) {
+    if (finished) { return; }
+    finished = true;
+    clearSpeechWatch();
+    speechUtterance = null;
+    if (opts.onError) { opts.onError(err || 'error'); }
+  }
+  function done() {
+    if (finished) { return; }
+    finished = true;
+    clearSpeechWatch();
+    speechUtterance = null;
+    if (opts.onEnd) { opts.onEnd(); }
+  }
+
+  try {
+    if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') { return false; }
+    if (!payload) { return false; }
+
+    prepareSpeechAudio();
+    loadSpeechVoices();
+
+    u = new window.SpeechSynthesisUtterance(payload);
+    speechUtterance = u;
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    u.pitch = 1;
+    u.volume = 1;
+    voice = pickEnglishVoice();
+    if (voice) {
+      try { u.voice = voice; } catch (eVoice) { /* keep lang-only fallback */ }
+    }
+
+    u.onstart = function () {
+      started = true;
+      if (opts.onStart) { opts.onStart(); }
+      if (!speechResumeTimer) {
+        speechResumeTimer = setInterval(function () {
+          try { if (synth.speaking && synth.paused) { synth.resume(); } } catch (e) { /* ignore */ }
+        }, 4000);
+      }
+    };
+    u.onend = function () { done(); };
+    u.onerror = function (ev) {
+      var err = ev && ev.error ? ev.error : 'error';
+      if (err === 'canceled' || err === 'interrupted') { done(); return; }
+      fail(err);
+    };
+
+    if (synth.speaking || synth.pending) {
+      try { synth.cancel(); } catch (eCancel) { /* ignore */ }
+    }
+    try { if (synth.paused) { synth.resume(); } } catch (eResume) { /* ignore */ }
+    synth.speak(u);
+    try { synth.resume(); } catch (eResume2) { /* ignore */ }
+
+    speechWatch = setTimeout(function () {
+      speechWatch = 0;
+      if (finished || started) { return; }
+      try { synth.resume(); } catch (eWatch) { /* ignore */ }
+      if (!synth.speaking && !synth.pending) { fail('blocked'); }
+    }, 1400);
+
     return true;
-  } catch (e) { return false; }
+  } catch (e) {
+    fail(e && e.message ? e.message : 'error');
+    return false;
+  }
+}
+function hearBtn(label, getText) {
+  var wrap = h('div', 'hear-wrap');
+  var hint = h('div', 'hear-hint');
+  hint.setAttribute('role', 'status');
+  var b = btn(label, '', function () {
+    hint.className = 'hear-hint';
+    hint.textContent = '';
+    b.classList.remove('speaking');
+    b.removeAttribute('aria-pressed');
+    var ok = speak(typeof getText === 'function' ? getText() : getText, {
+      onStart: function () {
+        b.classList.add('speaking');
+        b.setAttribute('aria-pressed', 'true');
+        hint.textContent = 'Speaking...';
+      },
+      onEnd: function () {
+        b.classList.remove('speaking');
+        b.removeAttribute('aria-pressed');
+        if (hint.textContent === 'Speaking...') { hint.textContent = ''; }
+      },
+      onError: function (err) {
+        b.classList.remove('speaking');
+        b.removeAttribute('aria-pressed');
+        hint.className = 'hear-hint wrong';
+        hint.textContent = speakErrorText(err);
+      }
+    });
+    if (!ok) {
+      hint.className = 'hear-hint wrong';
+      hint.textContent = speakErrorText('unsupported');
+    }
+  });
+  b.setAttribute('data-act', 'hear');
+  wrap.appendChild(b);
+  wrap.appendChild(hint);
+  return wrap;
+}
+if (window.speechSynthesis) {
+  loadSpeechVoices();
+  if (window.speechSynthesis.addEventListener) {
+    window.speechSynthesis.addEventListener('voiceschanged', loadSpeechVoices);
+  } else {
+    window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+  }
 }
 function listen(onResult, onStatus) {
   if (!SR) { onStatus('unsupported'); return; }
@@ -640,7 +804,35 @@ function sayWidget(getTargets, getLabel, speakText, onGraded, hideTarget) {
   });
   say.setAttribute('data-act', 'say');
   if (speakText) {
-    var hear = btn('Hear it', '', function () { if (!speak(speakText())) { res.className = 'res wrong'; res.textContent = 'Speech playback is not available in this browser.'; } });
+    var hear = btn('Hear it', '', function () {
+      hear.classList.remove('speaking');
+      hear.removeAttribute('aria-pressed');
+      res.className = 'res';
+      res.textContent = '';
+      var ok = speak(speakText(), {
+        onStart: function () {
+          hear.classList.add('speaking');
+          hear.setAttribute('aria-pressed', 'true');
+          res.className = 'res';
+          res.textContent = 'Speaking...';
+        },
+        onEnd: function () {
+          hear.classList.remove('speaking');
+          hear.removeAttribute('aria-pressed');
+          if (res.textContent === 'Speaking...') { res.className = 'res'; res.textContent = ''; }
+        },
+        onError: function (err) {
+          hear.classList.remove('speaking');
+          hear.removeAttribute('aria-pressed');
+          res.className = 'res wrong';
+          res.textContent = speakErrorText(err);
+        }
+      });
+      if (!ok) {
+        res.className = 'res wrong';
+        res.textContent = speakErrorText('unsupported');
+      }
+    });
     hear.setAttribute('data-act', 'hear');
     row.appendChild(hear);
   }
@@ -654,7 +846,7 @@ function sayWidget(getTargets, getLabel, speakText, onGraded, hideTarget) {
   if (!SR) {
     box.appendChild(h('div', 'flag', 'Speech recognition is not supported in this browser, so Say it is unavailable. Type your answer below instead. Use Chrome or Safari for voice practice.'));
   } else {
-    box.appendChild(h('div', 'note', 'Works best in Chrome or Safari. Allow the microphone when asked.'));
+    box.appendChild(h('div', 'note', 'Works best in Chrome or Safari. Allow the microphone when asked. If Hear it is silent on iPhone, turn Silent mode off and raise the volume.'));
   }
   box.appendChild(typedRow);
   box.appendChild(res);
@@ -919,7 +1111,7 @@ function drawQuizPanel() {
     var big = h('div', 'big', r.name); big.id = 'qprompt'; p.appendChild(big);
     p.appendChild(h('p', 'note', 'The map switches to the view that contains it.'));
     var hr = h('div', 'row');
-    hr.appendChild(btn('Hear the name', '', function () { speak(r.name); }));
+    hr.appendChild(hearBtn('Hear the name', function () { return r.name; }));
     p.appendChild(hr);
   } else {
     p.appendChild(h('h3', '', 'Identify the highlighted anatomical region. Say it or type it.'));
@@ -1222,7 +1414,7 @@ function drawTestPanel() {
   p.appendChild(tbar);
   var pq = h('div', 'big', q.prompt); pq.id = 'tprompt'; p.appendChild(pq);
   var hr = h('div', 'row'); hr.style.margin = '8px 0';
-  hr.appendChild(btn('Hear it', '', function () { speak(termSpeak(q.e)); }));
+  hr.appendChild(hearBtn('Hear it', function () { return termSpeak(q.e); }));
   p.appendChild(hr);
   q.opts.forEach(function (o, k) {
     var cls = '';

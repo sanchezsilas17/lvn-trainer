@@ -1,4 +1,4 @@
-var CACHE = 'lvn-trainer-v4';
+var CACHE = 'lvn-trainer-v5';
 var ASSETS = [
   './',
   './index.html',
